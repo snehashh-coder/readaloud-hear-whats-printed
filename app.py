@@ -59,3 +59,7 @@ if uploaded is not None:
 
         st.subheader("Listen")
         st.audio(audio_fp, format="audio/mp3")
+## How to run
+```bash
+pip install -r requirements.txt
+streamlit run app.py
