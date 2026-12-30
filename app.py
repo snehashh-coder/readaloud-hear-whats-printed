@@ -14,18 +14,11 @@ st.write("Upload a photo of a medicine strip, bill, or notice to read it aloud."
 def load_reader():
     return easyocr.Reader(["en"])
 
-def extract_priority_text(text: str) -> str:
-    priority = []
-    patterns = [
-        r"(exp(?:iry)?\.?\s*[:\-]?\s*[\w/\-]+)",
-        r"(dose|dosage|mg|ml)\s*[:\-]?\s*[\w\s/\-]{0,20}",
-        r"(total|amount|rs\.?|inr|₹)\s*[:\-]?\s*[\d,\.]+",
-    ]
-    for pattern in patterns:
-        matches = re.findall(pattern, text, flags=re.IGNORECASE)
-        for m in matches:
-            priority.append(m if isinstance(m, str) else " ".join(m))
-    return " ".join(priority)
+def extract_priority_text(lines: list) -> str:
+    """Keep the whole line, so numbers and dates are not cut off."""
+    pattern = r"\b(exp|expiry|dose|dosage|due|total|amount|warning)\b|\d\s?(mg|ml|mcg)\b|₹|\brs\.?\s?\d"
+    return ". ".join(line for line in lines if re.search(pattern, line, re.IGNORECASE))
+
 
 uploaded = st.file_uploader("Upload an image (JPG/PNG)", type=["jpg", "jpeg", "png"])
 
@@ -41,7 +34,7 @@ if uploaded is not None:
     if not full_text:
         st.warning("No readable text found. Try a clearer photo with better lighting.")
     else:
-        priority = extract_priority_text(full_text)
+        priority = extract_priority_text(results)
         spoken_text = f"Important details: {priority}. Full text: {full_text}" if priority else full_text
 
         if priority:
@@ -59,7 +52,3 @@ if uploaded is not None:
 
         st.subheader("Listen")
         st.audio(audio_fp, format="audio/mp3")
-## How to run
-```bash
-pip install -r requirements.txt
-streamlit run app.py
