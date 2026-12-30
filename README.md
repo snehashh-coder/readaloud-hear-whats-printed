@@ -15,3 +15,8 @@ How to join text reading and voice in one app that anyone can use without help.
 
 ## What's next
 I want to test it with real people, add Odia and make the voice work offline.
+## How to run
+```
+pip install -r requirements.txt
+streamlit run app.py
+```
